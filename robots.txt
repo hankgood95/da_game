@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hankgood95.github.io/da_game/sitemap.xml

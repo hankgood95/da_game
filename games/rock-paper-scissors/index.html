@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>가위바위보 PvP</title>
+  <!-- 픽셀 한글 폰트 (불러오지 못해도 기본 글꼴로 정상 동작) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="rps-body">
+  <div id="rps-game" class="rps-game">
+
+    <!-- ========== 시작 화면 ========== -->
+    <section class="rps-screen rps-screen--start is-active" data-screen="start">
+      <canvas class="rps-bg" data-bg="entrance"></canvas>
+
+      <div class="rps-start">
+        <h1 class="rps-title">가위바위보<span class="rps-title__badge">PvP</span></h1>
+        <p class="rps-subtitle">던전의 몬스터와 가위바위보로 결투하라!</p>
+        <div class="rps-start__actions">
+          <button type="button" class="rps-btn rps-btn--gold" data-action="open-difficulty">▶ 시작하기</button>
+          <!-- 게임 아카이브 사이트에 합칠 때 script.js 의 CONFIG.backToListUrl 을 채우면 나타납니다 -->
+          <a class="rps-btn rps-btn--small" data-role="back-to-list" hidden>◀ 게임 목록으로</a>
+        </div>
+      </div>
+
+      <div class="rps-hero" data-role="hero">
+        <div class="rps-hero__body" data-sprite="knight"></div>
+      </div>
+
+      <!-- 난이도 선택 -->
+      <div class="rps-modal" data-role="difficulty" hidden>
+        <div class="rps-panel rps-difficulty">
+          <h2 class="rps-panel__title">상대를 고르세요</h2>
+          <div class="rps-difficulty__list">
+            <button type="button" class="rps-diff" data-diff="easy">
+              <span class="rps-diff__art" data-sprite="slime"></span>
+              <span class="rps-diff__info">
+                <strong class="rps-diff__level rps-diff__level--easy">쉬움</strong>
+                <span class="rps-diff__name">슬라임</span>
+                <span class="rps-diff__stat">HP 50 · 공격력 8</span>
+                <span class="rps-diff__desc">아무거나 막 낸다</span>
+              </span>
+            </button>
+            <button type="button" class="rps-diff" data-diff="normal">
+              <span class="rps-diff__art" data-sprite="goblin"></span>
+              <span class="rps-diff__info">
+                <strong class="rps-diff__level rps-diff__level--normal">중간</strong>
+                <span class="rps-diff__name">고블린</span>
+                <span class="rps-diff__stat">HP 80 · 공격력 10</span>
+                <span class="rps-diff__desc">네가 자주 내는 손을 노린다</span>
+              </span>
+            </button>
+            <button type="button" class="rps-diff" data-diff="hard">
+              <span class="rps-diff__art" data-sprite="ogre"></span>
+              <span class="rps-diff__info">
+                <strong class="rps-diff__level rps-diff__level--hard">어려움</strong>
+                <span class="rps-diff__name">오거</span>
+                <span class="rps-diff__stat">HP 120 · 공격력 14</span>
+                <span class="rps-diff__desc">네 패턴을 읽는다</span>
+              </span>
+            </button>
+          </div>
+          <button type="button" class="rps-btn rps-btn--small" data-action="close-difficulty">뒤로</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 전투 화면 ========== -->
+    <section class="rps-screen rps-screen--battle" data-screen="battle">
+      <canvas class="rps-bg" data-bg="inside"></canvas>
+
+      <header class="rps-hud">
+        <div class="rps-hp rps-hp--player" data-role="player-hp">
+          <div class="rps-hp__top">
+            <span class="rps-hp__name">검사 <span class="rps-hp__shield" title="방어막">🛡</span></span>
+            <span class="rps-hp__num" data-role="player-hp-text">100 / 100</span>
+          </div>
+          <div class="rps-hp__bar"><div class="rps-hp__lag"></div><div class="rps-hp__fill"></div></div>
+        </div>
+
+        <div class="rps-hud__mid">
+          <span class="rps-hud__vs">VS</span>
+          <span class="rps-hud__turn" data-role="turn">1턴</span>
+        </div>
+
+        <div class="rps-hp rps-hp--enemy" data-role="enemy-hp">
+          <div class="rps-hp__top">
+            <span class="rps-hp__num" data-role="enemy-hp-text">50 / 50</span>
+            <span class="rps-hp__name"><span class="rps-hp__shield" title="방어막">🛡</span> <span data-role="enemy-name">슬라임</span></span>
+          </div>
+          <div class="rps-hp__bar"><div class="rps-hp__lag"></div><div class="rps-hp__fill"></div></div>
+        </div>
+      </header>
+
+      <div class="rps-arena" data-role="arena">
+        <div class="rps-fighter rps-fighter--player" data-role="player">
+          <div class="rps-hand" data-role="player-hand"></div>
+          <div class="rps-fighter__body" data-role="player-body" data-sprite="knight"></div>
+        </div>
+
+        <div class="rps-combo" data-role="combo" aria-live="polite"></div>
+
+        <div class="rps-fighter rps-fighter--enemy" data-role="enemy">
+          <div class="rps-hand" data-role="enemy-hand"></div>
+          <div class="rps-fighter__body" data-role="enemy-body"></div>
+        </div>
+      </div>
+
+      <div class="rps-dock">
+        <p class="rps-log" data-role="log" aria-live="polite">무엇을 낼까?</p>
+        <div class="rps-choices">
+          <button type="button" class="rps-choice" data-choice="scissors" disabled>
+            <span class="rps-choice__icon">✌️</span>
+            <span class="rps-choice__label">가위</span>
+            <span class="rps-choice__skill">50% 2타</span>
+          </button>
+          <button type="button" class="rps-choice" data-choice="rock" disabled>
+            <span class="rps-choice__icon">✊</span>
+            <span class="rps-choice__label">바위</span>
+            <span class="rps-choice__skill">90% 1.5배</span>
+          </button>
+          <button type="button" class="rps-choice" data-choice="paper" disabled>
+            <span class="rps-choice__icon">✋</span>
+            <span class="rps-choice__label">보</span>
+            <span class="rps-choice__skill">40% 방어</span>
+          </button>
+        </div>
+        <div class="rps-dock__row">
+          <button type="button" class="rps-btn rps-btn--small rps-btn--danger" data-action="forfeit" disabled>🏳 기권하기</button>
+        </div>
+      </div>
+
+      <div class="rps-flash" data-role="flash"></div>
+    </section>
+
+    <!-- ========== 결과 화면 ========== -->
+    <section class="rps-screen rps-screen--result" data-screen="result">
+      <canvas class="rps-bg" data-bg="inside"></canvas>
+      <div class="rps-result" data-role="result">
+        <div class="rps-result__sparkles" data-role="sparkles"></div>
+        <p class="rps-result__tag" data-role="result-tag" hidden></p>
+        <h2 class="rps-result__title" data-role="result-title">WIN</h2>
+        <div class="rps-result__art" data-role="result-art"></div>
+        <p class="rps-result__msg" data-role="result-msg"></p>
+        <div class="rps-result__actions">
+          <button type="button" class="rps-btn rps-btn--gold" data-action="retry">↻ 다시하기</button>
+          <button type="button" class="rps-btn" data-action="exit">나가기</button>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" class="rps-mute" data-action="mute" aria-label="소리 켜기/끄기">🔊</button>
+    <div class="rps-fade" data-role="fade"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
